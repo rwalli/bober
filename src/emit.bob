@@ -26,7 +26,7 @@ import * as c from "./c/type"
 import { CompileError } from "./error"
 import { sha256 } from "./link/bytes"
 import { fieldOf, fits } from "./resolve"
-import { builtin, root, runtime } from "./root"
+import { builtin, root, runtime, shown } from "./root"
 import { chr } from "../std/string"
 
 /// How a program is emitted: the module that gets C's main, which runs the program's main or, with tests, each of the
@@ -376,7 +376,7 @@ class Emitter {
 		this.arrayTy = this.unionTy
 		b.collected()
 		this.runtime()
-		b.source(this.path, "bober")
+		b.source(shown(this.path), "bober")
 	}
 
 	/// Declares what src/rt.c exports. Only alloc collects, and test calls code that may, so the others are leaves: a call
@@ -774,7 +774,7 @@ class Emitter {
 			const x = p.decls[d]
 			if (tests && x.kind == decl.Test) {
 				this.rt("test",
-					[this.cstr(this.name(d)), this.cstr(this.path),
+					[this.cstr(this.name(d)), this.cstr(shown(this.path)),
 						b.function(this.symbolOf(d), b.fn(this.void, []), this.onlyHere(true))])
 			} else if (!tests && x.kind == decl.Function && this.name(d) == "main") {
 				const c = this.callee(d)
@@ -866,7 +866,7 @@ class Emitter {
 				line = this.src.lineCol(pos)[0]
 			}
 		}
-		b.debugFunction(f, if (debugs) qualified(this.p, this.fnDecl) else "", this.src.path, line)
+		b.debugFunction(f, if (debugs) qualified(this.p, this.fnDecl) else "", shown(this.src.path), line)
 		this.enter()
 		// A closure's env: its code and its captures, each copied in or its cell's ref.
 		const caps = c.captures
@@ -4545,7 +4545,7 @@ class Emitter {
 	}
 
 	/// The source path and position of the op being emitted, as rt.c's functions that trap take them.
-	private site(): Value[] { return [this.cstr(this.src.path), this.position()] }
+	private site(): Value[] { return [this.cstr(shown(this.src.path)), this.position()] }
 
 	/// The position of the op being emitted, or -1: its offset in the decl it is in, added to that decl's position,
 	/// which the global <symbol>:pos holds, so that a function's code is the same wherever in its source it is.
